@@ -140,7 +140,7 @@ public sealed partial class HoldingsViewModel : ObservableObject
 
     public bool ShowPricesCard => Prices is not null;
 
-    /// <summary>"Request 4b1f09c2", short like the History page.</summary>
+    /// <summary>"Request 4b1f09c2", short like the Quote history page.</summary>
     public string? PricesRequestId => Prices is { } p ? Display.ShortId(p.RequestId) : null;
 
     [ObservableProperty]

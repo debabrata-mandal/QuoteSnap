@@ -85,11 +85,14 @@
           <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" ui:Ui.Icon="&#xE80F;" Content="Dashboard"
                        AutomationProperties.Name="Dashboard"
                        IsChecked="{Binding SelectedTabIndex, Converter={StaticResource Equals}, ConverterParameter=0}" />
-          <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" ui:Ui.Icon="&#xE945;" Content="New request"
-                       AutomationProperties.Name="New request"
+          <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" ui:Ui.Icon="&#xE706;" Content="Start of day"
+                       AutomationProperties.Name="Start of day"
+                       IsChecked="{Binding SelectedTabIndex, Converter={StaticResource Equals}, ConverterParameter=9}" />
+          <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" ui:Ui.Icon="&#xE945;" Content="Get quotes"
+                       AutomationProperties.Name="Get quotes"
                        IsChecked="{Binding SelectedTabIndex, Converter={StaticResource Equals}, ConverterParameter=1}" />
-          <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" ui:Ui.Icon="&#xE81C;" Content="History"
-                       AutomationProperties.Name="History"
+          <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" ui:Ui.Icon="&#xE81C;" Content="Quote history"
+                       AutomationProperties.Name="Quote history"
                        IsChecked="{Binding SelectedTabIndex, Converter={StaticResource Equals}, ConverterParameter=2}" />
           <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" ui:Ui.Icon="&#xE825;" Content="Mutual funds"
                        AutomationProperties.Name="Mutual funds"
@@ -149,6 +152,8 @@
                             Visibility="{Binding DataContext.SelectedTabIndex, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqualsToVisibility}, ConverterParameter=6}" />
       <views:ZerodhaView DataContext="{Binding Zerodha}" Style="{StaticResource Page}"
                          Visibility="{Binding DataContext.SelectedTabIndex, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqualsToVisibility}, ConverterParameter=8}" />
+      <views:StartOfDayView DataContext="{Binding StartOfDay}" Style="{StaticResource Page}"
+                            Visibility="{Binding DataContext.SelectedTabIndex, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqualsToVisibility}, ConverterParameter=9}" />
       <views:SettingsView DataContext="{Binding Settings}" Style="{StaticResource Page}"
                           Visibility="{Binding DataContext.SelectedTabIndex, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqualsToVisibility}, ConverterParameter=4}" />
     </Grid>

@@ -40,7 +40,7 @@
               ui:Ui.IsSpinning="{Binding RefreshSymbolsCommand.IsRunning}"
               ToolTip="Downloads Fyers' NSE and BSE symbol lists again (about 2 MB each) and replaces the stored symbols used by stock search and fund holdings." />
       <StackPanel>
-        <TextBlock Text="New request" Style="{StaticResource Text.PageTitle}" />
+        <TextBlock Text="Get quotes" Style="{StaticResource Text.PageTitle}" />
         <TextBlock Text="Search stocks by name or paste Fyers symbols, one per line or separated by commas. QuoteSnap fetches them in batches of 50 and streams the results."
                    Style="{StaticResource Text.PageSubtitle}" />
         <TextBlock Text="{Binding SymbolStatusText}" Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />

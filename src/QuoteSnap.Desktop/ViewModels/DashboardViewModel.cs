@@ -148,7 +148,7 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public bool HasProblemRequest => ProblemRequest is not null;
 
-    /// <summary>Raised by "See errors", to open the request on the History page.</summary>
+    /// <summary>Raised by "See errors", to open the request on the Quote history page.</summary>
     public event EventHandler<QuoteRequestSummary>? ProblemsRequested;
 
     [ObservableProperty]
@@ -596,7 +596,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         ProblemRequest = today.FirstOrDefault(s => s.Status == QuoteRequestStatus.Failed || withErrors.Contains(s));
     }
 
-    /// <summary>Opens the newest of today's requests with errors on the History page.</summary>
+    /// <summary>Opens the newest of today's requests with errors on the Quote history page.</summary>
     [RelayCommand(CanExecute = nameof(HasProblemRequest))]
     private void ShowProblems()
     {

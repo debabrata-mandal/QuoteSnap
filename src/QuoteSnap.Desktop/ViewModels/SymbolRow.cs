@@ -3,7 +3,7 @@ using QuoteSnap.Contracts;
 
 namespace QuoteSnap.Desktop.ViewModels;
 
-/// <summary>A stock found by the New request page's symbol search.</summary>
+/// <summary>A stock found by the Get quotes page's symbol search.</summary>
 public sealed partial class SymbolRow(FyersSymbolMatch match, bool isAdded) : ObservableObject
 {
     public string Symbol { get; } = match.Symbol;

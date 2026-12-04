@@ -24,7 +24,7 @@
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <StackPanel>
-        <TextBlock Text="History" Style="{StaticResource Text.PageTitle}" />
+        <TextBlock Text="Quote history" Style="{StaticResource Text.PageTitle}" />
         <TextBlock Text="Every quote request, newest first. Select one to see and export its quotes." Style="{StaticResource Text.PageSubtitle}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">

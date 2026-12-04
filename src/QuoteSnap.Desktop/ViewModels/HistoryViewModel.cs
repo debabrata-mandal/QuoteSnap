@@ -229,7 +229,7 @@ public sealed partial class HistoryViewModel : ObservableObject
         CountText = VisibleItems.Count == _items.Count
             ? Display.Count(_items.Count, "request") + (NextBefore is null ? "" : " loaded")
             : $"{VisibleItems.Count:N0} of {Display.Count(_items.Count, "request")}";
-        EmptyText = _items.Count == 0 ? "No quote requests yet. Fetch quotes on the New request page." : "No requests match this filter.";
+        EmptyText = _items.Count == 0 ? "No quote requests yet. Fetch quotes on the Get quotes page." : "No requests match this filter.";
         if (selected is { } id)
             SelectedItem = VisibleItems.FirstOrDefault(r => r.Id == id);
     }

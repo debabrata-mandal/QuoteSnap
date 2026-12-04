@@ -16,6 +16,7 @@ public sealed partial class MainViewModel : ObservableObject
     public const int FyersLoginTab = 6;
     public const int StocksTab = 7;
     public const int ZerodhaTab = 8;
+    public const int StartOfDayTab = 9;
 
     private readonly QuoteSnapConnection _connection;
     private readonly AutoPriceFetcher _autoPrices;
@@ -35,6 +36,7 @@ public sealed partial class MainViewModel : ObservableObject
         Settings = new SettingsViewModel(store, connection, loaded, _autoPrices);
         FyersLogin = new FyersLoginViewModel(connection, store);
         Zerodha = new ZerodhaViewModel(connection, store);
+        StartOfDay = new StartOfDayViewModel(connection);
 
         Holdings.AddFundsRequested += (_, _) => SelectedTabIndex = NavTab;
         Nav.HoldingsRequested += (_, schemeCode) =>
@@ -55,6 +57,12 @@ public sealed partial class MainViewModel : ObservableObject
 
         NewRequest.RequestFinished += async (_, _) => await Dashboard.RefreshIfIdleAsync();
         Nav.NavsRefreshed += async (_, _) => await Dashboard.RefreshIfIdleAsync();
+        StartOfDay.NavsRefreshed += async (_, _) => await Dashboard.RefreshIfIdleAsync();
+        StartOfDay.PricesStarted += (_, _) =>
+        {
+            _ = Holdings.FollowLatestPricesAsync();
+            _ = Nav.ResumePricesAsync();
+        };
         _autoPrices.PricesRequested += () =>
         {
             _ = Holdings.FollowLatestPricesAsync();
@@ -82,6 +90,8 @@ public sealed partial class MainViewModel : ObservableObject
     public ZerodhaViewModel Zerodha { get; }
 
     public SettingsViewModel Settings { get; }
+
+    public StartOfDayViewModel StartOfDay { get; }
 
     [ObservableProperty]
     public partial int SelectedTabIndex { get; set; }
@@ -112,5 +122,7 @@ public sealed partial class MainViewModel : ObservableObject
             _ = FyersLogin.ActivateAsync();
         else if (value == SettingsTab)
             _ = Settings.ActivateAsync();
+        else if (value == StartOfDayTab)
+            _ = StartOfDay.ActivateAsync();
     }
 }

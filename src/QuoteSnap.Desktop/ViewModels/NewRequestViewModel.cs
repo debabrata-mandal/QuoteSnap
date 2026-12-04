@@ -263,7 +263,7 @@ public sealed partial class NewRequestViewModel : ObservableObject
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            Report(StatusLevel.Unknown, "Stopped watching. The request keeps running on the server; you'll find it on the History page.");
+            Report(StatusLevel.Unknown, "Stopped watching. The request keeps running on the server; you'll find it on the Quote history page.");
         }
         catch (Exception ex)
         {
