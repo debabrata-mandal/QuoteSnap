@@ -6,8 +6,8 @@ using QuoteSnap.Api.Data;
 namespace QuoteSnap.Api.Slack;
 
 /// <summary>
-/// The Slack message: each listed fund's saved estimated change today, from the biggest loser to the biggest gainer, with
-/// funds without an estimate last. Prices aren't fetched for it.
+/// The Slack message: the funds' overall estimated change today, then each listed fund's, from the biggest loser to the
+/// biggest gainer, with funds without an estimate last. Prices aren't fetched for it.
 /// </summary>
 public static class SlackReport
 {
@@ -38,7 +38,10 @@ public static class SlackReport
         string closed = marketClosed ? "NSE closed · " : "";
         string at = closed + (pricesAt is { } local ? $"Prices at *{local.ToString("HH:mm", CultureInfo.InvariantCulture)}* · {local.ToString("ddd, d MMM", CultureInfo.InvariantCulture)}" : "Prices at an unknown time");
 
+        Overall? overall = OverallChange(funds, bySchemeCode);
         StringBuilder text = new($"{Title}{(pricesAt is { } t ? $" ({closed}prices at {t.ToString(marketClosed ? "ddd HH:mm" : "HH:mm", CultureInfo.InvariantCulture)})" : marketClosed ? " (NSE closed)" : "")}");
+        if (overall is not null)
+            text.Append($"\nYour funds today: {Format(overall.ChangePercent)} ({overall.Basis})");
         foreach ((string name, decimal? change) in rows)
             text.Append('\n').Append(SlackClient.Escape(name)).Append(": ").Append(Format(change));
 
@@ -46,8 +49,10 @@ public static class SlackReport
         [
             new JsonObject { ["type"] = "header", ["text"] = new JsonObject { ["type"] = "plain_text", ["text"] = Title, ["emoji"] = true } },
             Context(at),
-            new JsonObject { ["type"] = "divider" },
         ];
+        if (overall is not null)
+            blocks.Add(Section($"{Marker(overall.ChangePercent)}  *Your funds today:  {Format(overall.ChangePercent)}*\n{char.ToUpperInvariant(overall.Basis[0])}{overall.Basis[1..]}"));
+        blocks.Add(new JsonObject { ["type"] = "divider" });
         StringBuilder section = new();
         foreach ((string name, decimal? change) in rows)
         {
@@ -67,6 +72,37 @@ public static class SlackReport
         blocks.Add(Context("Estimated from each fund's latest holdings · posted by QuoteSnap"));
         return new SlackMessage(text.ToString(), blocks);
     }
+
+    /// <summary>
+    /// All listed funds' move together, as on the desktop dashboard: weighted by value (units × NAV) once every fund has
+    /// units, otherwise the plain average of the funds' estimated changes. Null when no fund has an estimate.
+    /// </summary>
+    private static Overall? OverallChange(List<MyFundRecord> funds, Dictionary<int, NavEstimateRecord> bySchemeCode)
+    {
+        List<decimal> changes = [];
+        List<(decimal Value, decimal Change)> valued = [];
+        foreach (MyFundRecord fund in funds)
+        {
+            if (bySchemeCode.GetValueOrDefault(fund.SchemeCode) is not { ChangePercent: decimal change } estimate)
+                continue;
+
+            changes.Add(change);
+            if (fund.Units is decimal units && estimate.Nav is decimal nav)
+                valued.Add((units * nav, change));
+        }
+
+        if (changes.Count == 0)
+            return null;
+
+        string of = $"{changes.Count} of {funds.Count} fund{(funds.Count == 1 ? "" : "s")}";
+        decimal value = valued.Sum(v => v.Value);
+        if (funds.All(f => f.Units > 0) && valued.Count == changes.Count && value > 0)
+            return new Overall(Math.Round(valued.Sum(v => v.Value * v.Change / 100) / value * 100, 2), $"weighted by value of {of}");
+
+        return new Overall(Math.Round(changes.Average(), 2), $"average of {of}");
+    }
+
+    private sealed record Overall(decimal ChangePercent, string Basis);
 
     public static string Format(decimal? changePercent) => changePercent is { } c ? c.ToString("+0.00'%';-0.00'%';0.00'%'", CultureInfo.InvariantCulture) : "no estimate";
 

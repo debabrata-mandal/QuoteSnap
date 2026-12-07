@@ -51,8 +51,14 @@ public sealed class SettingsStore(string settingsPath, IReadOnlyList<string> env
 
     public void SaveTheme(AppTheme theme)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(AppearancePath)!);
+        CreateDirectoryFor(AppearancePath);
         File.WriteAllText(AppearancePath, JsonSerializer.Serialize(new StoredAppearance(theme.ToString()), Json));
+    }
+
+    private static void CreateDirectoryFor(string path)
+    {
+        if (Path.GetDirectoryName(path) is { Length: > 0 } directory)
+            Directory.CreateDirectory(directory);
     }
 
     /// <summary>Whether to fetch the holdings' live prices every 5 minutes while the market is open; off when unsaved or unreadable.</summary>
@@ -70,7 +76,7 @@ public sealed class SettingsStore(string settingsPath, IReadOnlyList<string> env
 
     public void SaveAutoFetchPrices(bool enabled)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(AutoPricesPath)!);
+        CreateDirectoryFor(AutoPricesPath);
         File.WriteAllText(AutoPricesPath, JsonSerializer.Serialize(new StoredAutoPrices(enabled), Json));
     }
 
@@ -99,7 +105,7 @@ public sealed class SettingsStore(string settingsPath, IReadOnlyList<string> env
 
     public void Save(DesktopSettings settings)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+        CreateDirectoryFor(SettingsPath);
         StoredSettings stored = new(settings.BaseAddress.AbsoluteUri, Protect(settings.ApiKey, Entropy), Protect(settings.AdminApiKey, Entropy));
         File.WriteAllText(SettingsPath, JsonSerializer.Serialize(stored, Json));
     }
@@ -144,7 +150,7 @@ public sealed class SettingsStore(string settingsPath, IReadOnlyList<string> env
 
     public void SaveFyersLogin(FyersLoginDetails details)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(FyersLoginPath)!);
+        CreateDirectoryFor(FyersLoginPath);
         StoredFyersLogin stored = new(details.AppId, Protect(details.SecretId, FyersEntropy), Protect(details.Pin, FyersEntropy), details.RedirectUri);
         File.WriteAllText(FyersLoginPath, JsonSerializer.Serialize(stored, Json));
     }

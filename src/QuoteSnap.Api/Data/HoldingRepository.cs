@@ -176,15 +176,18 @@ public sealed class HoldingRepository(QuoteSnapDbContext db, TimeProvider time)
             .ToListAsync(cancellationToken);
 
     /// <summary>The distinct Fyers symbols in the latest stored month of every listed fund, in symbol order.</summary>
-    public Task<List<string>> GetLatestSymbolsAsync(CancellationToken cancellationToken) =>
-        db.FundHoldings
+    public async Task<List<string>> GetLatestSymbolsAsync(CancellationToken cancellationToken)
+    {
+        List<string?> symbols = await db.FundHoldings
             .Where(h => h.Symbol != null
                 && db.MyFunds.Any(f => f.SchemeCode == h.SchemeCode)
                 && h.Month == db.FundHoldings.Where(x => x.SchemeCode == h.SchemeCode).Max(x => x.Month))
-            .Select(h => h.Symbol!)
+            .Select(h => h.Symbol)
             .Distinct()
             .OrderBy(s => s)
             .ToListAsync(cancellationToken);
+        return [.. symbols.OfType<string>()];
+    }
 
     /// <summary>The holdings in the latest stored month of each listed fund, by scheme code.</summary>
     public async Task<Dictionary<int, List<FundHoldingRecord>>> GetLatestHoldingsAsync(CancellationToken cancellationToken)

@@ -82,23 +82,19 @@ public sealed class QuoteSnapHubClient : IAsyncDisposable
     public HubConnectionState State => _connection.State;
 
     /// <summary>Starts connecting in the background, retrying until it succeeds; does nothing if already connecting.</summary>
-    public void Start()
+    public void Start() => Starting();
+
+    /// <summary>Starts connecting if needed and waits until connected.</summary>
+    public Task StartAsync(CancellationToken cancellationToken = default) => Starting().WaitAsync(cancellationToken);
+
+    private Task Starting()
     {
         lock (_lock)
         {
             if (_starting is null || _starting.IsCompleted)
                 _starting = ConnectAsync(_disposed.Token);
+            return _starting;
         }
-    }
-
-    /// <summary>Starts connecting if needed and waits until connected.</summary>
-    public Task StartAsync(CancellationToken cancellationToken = default)
-    {
-        Start();
-        Task starting;
-        lock (_lock)
-            starting = _starting!;
-        return starting.WaitAsync(cancellationToken);
     }
 
     private async Task ConnectAsync(CancellationToken cancellationToken)

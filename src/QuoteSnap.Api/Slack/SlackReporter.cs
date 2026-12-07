@@ -77,7 +77,7 @@ public sealed class SlackReporter(IOptions<SlackOptions> options, IServiceScopeF
                 return Record(false, $"Couldn't post at {Local()}: {problem}{shown}{fetched}");
             }
 
-            await poster.PostAsync(latest.Message!, cancellationToken);
+            await poster.PostAsync(latest.Message ?? throw new InvalidOperationException("The Slack checks returned neither a message nor a problem."), cancellationToken);
             return Record(true, $"Posted at {Local()}.{fetched}");
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)

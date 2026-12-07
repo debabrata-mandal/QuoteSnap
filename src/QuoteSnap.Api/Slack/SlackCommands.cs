@@ -156,9 +156,12 @@ public sealed class SlackCommands(IOptions<SlackOptions> options, IServiceScopeF
             return Reply(problem);
         }
 
+        if (latest.Message is not { } message)
+            throw new InvalidOperationException("The Slack checks returned neither a message nor a problem.");
+
         try
         {
-            await services.GetRequiredService<SlackPoster>().PostAsync(latest.Message!, cancellationToken);
+            await services.GetRequiredService<SlackPoster>().PostAsync(message, cancellationToken);
             return null;
         }
         catch (Exception ex) when (ex is SlackException or HttpRequestException or ExecutionRejectedException || ex is TaskCanceledException && !cancellationToken.IsCancellationRequested)

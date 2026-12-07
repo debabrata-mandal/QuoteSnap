@@ -25,7 +25,7 @@ public static class SlackPrices
             switch (started.Result)
             {
                 case Accepted<QuoteRequestAccepted> accepted:
-                    logger.LogInformation("Slack: no holdings prices in the last {Minutes} minutes, started quote request {RequestId}", FreshFor.TotalMinutes, accepted.Value!.RequestId);
+                    logger.LogInformation("Slack: no holdings prices in the last {Minutes} minutes, started quote request {RequestId}", FreshFor.TotalMinutes, accepted.Value?.RequestId);
                     return new SlackFetch(true, null);
                 case ProblemHttpResult problem:
                     logger.LogWarning("Slack: couldn't start a holdings prices fetch: {Error}", problem.ProblemDetails.Detail);

@@ -72,8 +72,8 @@ public sealed class EventBroadcaster(LiveQuoteStore store, EventPublisher events
             logger.LogDebug("Broadcast: reloaded the estimate basis ({Funds} funds)", _basis.Funds.Count);
         }
 
-        if (changed.Count > 0 || stale)
-            await events.EstimatesUpdatedAsync(_basis!.Estimate(store.GetQuotes().Quotes));
+        if ((changed.Count > 0 || stale) && _basis is { } basis)
+            await events.EstimatesUpdatedAsync(basis.Estimate(store.GetQuotes().Quotes));
     }
 
     // Every tick moves LastTickAt; that reaches clients with the quotes instead.

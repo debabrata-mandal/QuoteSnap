@@ -47,14 +47,23 @@ public sealed class SlackTests
         Assert.Equal([SlackEndpoints.NoEstimatesText, text], factory.SlackMessages);
         Assert.Equal(["C0TEST/1700000000.000001"], factory.SlackDeletes);
         Assert.StartsWith("📊 QuoteSnap NAV estimates (prices at ", text);
-        Assert.EndsWith("\nMotilal Oswal Nifty India Defence Index Fund: -1.50%\nDSP Banking &amp; Financial Services Fund: +0.42%\nParag Parikh Flexi Cap Fund: no estimate", text);
+        Assert.EndsWith("\nYour funds today: -0.54% (average of 2 of 3 funds)\nMotilal Oswal Nifty India Defence Index Fund: -1.50%\nDSP Banking &amp; Financial Services Fund: +0.42%\nParag Parikh Flexi Cap Fund: no estimate", text);
 
         using (System.Text.Json.JsonDocument payload = System.Text.Json.JsonDocument.Parse(factory.SlackPayloads.Last()))
         {
             System.Text.Json.JsonElement[] blocks = [.. payload.RootElement.GetProperty("blocks").EnumerateArray()];
-            Assert.Equal(["header", "context", "divider", "section", "divider", "context"], blocks.Select(b => b.GetProperty("type").GetString()));
-            Assert.Equal("🔴  ` -1.50%`  Motilal Oswal Nifty India Defence Index Fund\n🟢  ` +0.42%`  DSP Banking &amp; Financial Services Fund\n⚪  `no estimate`  Parag Parikh Flexi Cap Fund", blocks[3].GetProperty("text").GetProperty("text").GetString());
+            Assert.Equal(["header", "context", "section", "divider", "section", "divider", "context"], blocks.Select(b => b.GetProperty("type").GetString()));
+            Assert.Equal("🔴  *Your funds today:  -0.54%*\nAverage of 2 of 3 funds", blocks[2].GetProperty("text").GetProperty("text").GetString());
+            Assert.Equal("🔴  ` -1.50%`  Motilal Oswal Nifty India Defence Index Fund\n🟢  ` +0.42%`  DSP Banking &amp; Financial Services Fund\n⚪  `no estimate`  Parag Parikh Flexi Cap Fund", blocks[4].GetProperty("text").GetProperty("text").GetString());
         }
+
+        await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+        {
+            QuoteSnapDbContext db = scope.ServiceProvider.GetRequiredService<QuoteSnapDbContext>();
+            await db.MyFunds.ExecuteUpdateAsync(s => s.SetProperty(f => f.Units, f => f.SchemeCode == 152712 ? 30m : 10m));
+        }
+
+        Assert.Contains("\nYour funds today: -1.02% (weighted by value of 2 of 3 funds)\n", (await client.SendSlackTestAsync()).Text);
 
         factory.SlackError = "invalid_auth";
         QuoteSnapApiException failed = await Assert.ThrowsAsync<QuoteSnapApiException>(() => client.SendSlackTestAsync());
@@ -174,8 +183,8 @@ public sealed class SlackTests
             new MyFundRecord { SchemeCode = 122639, SchemeName = "Parag Parikh Flexi Cap Fund", AddedAt = now, Position = 2 });
         db.MutualFundNavs.AddRange(new[] { 152045, 152712, 122639 }.Select(code => new MutualFundNav { SchemeCode = code, SchemeName = $"Fund {code}", Nav = 100, NavDate = DateOnly.FromDateTime(now.Date), LoadedAt = navsLoadedAt ?? now }));
         db.NavEstimates.AddRange(
-            new NavEstimateRecord { Day = day, SchemeCode = 152045, PricesAt = now, ChangePercent = 0.4204m, Position = 0, SavedAt = savedAt ?? now },
-            new NavEstimateRecord { Day = day, SchemeCode = 152712, PricesAt = now, ChangePercent = -1.5m, Position = 1, SavedAt = savedAt ?? now });
+            new NavEstimateRecord { Day = day, SchemeCode = 152045, PricesAt = now, Nav = 100, ChangePercent = 0.4204m, Position = 0, SavedAt = savedAt ?? now },
+            new NavEstimateRecord { Day = day, SchemeCode = 152712, PricesAt = now, Nav = 100, ChangePercent = -1.5m, Position = 1, SavedAt = savedAt ?? now });
         await db.SaveChangesAsync();
     }
 }

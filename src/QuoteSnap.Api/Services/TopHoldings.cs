@@ -42,14 +42,14 @@ public static class TopHoldings
         if (portfolios.Count == 0)
             return [];
 
-        bool byValue = ByValue(portfolios, values);
-        decimal Weight(int schemeCode) => byValue ? values![schemeCode] : 1m;
+        IReadOnlyDictionary<int, decimal>? weights = ByValue(portfolios, values) ? values : null;
+        decimal Weight(int schemeCode) => weights is null ? 1m : weights[schemeCode];
         decimal total = portfolios.Keys.Sum(Weight);
 
         return [.. portfolios.Values.SelectMany(h => h)
-            .Where(h => h.Symbol is not null)
-            .GroupBy(h => h.Symbol!, StringComparer.OrdinalIgnoreCase)
-            .Select(g => (Symbol: g.Key, Lines: g.ToList(), Percent: g.Sum(h => h.Percent * Weight(h.SchemeCode)) / total))
+            .SelectMany(h => h.Symbol is { } symbol ? new[] { (Symbol: symbol, Holding: h) } : [])
+            .GroupBy(l => l.Symbol, StringComparer.OrdinalIgnoreCase)
+            .Select(g => (Symbol: g.Key, Lines: g.Select(l => l.Holding).ToList(), Percent: g.Sum(l => l.Holding.Percent * Weight(l.Holding.SchemeCode)) / total))
             .Where(s => s.Percent > 0)
             .OrderByDescending(s => s.Percent)
             .ThenBy(s => s.Symbol, StringComparer.OrdinalIgnoreCase)
@@ -59,7 +59,7 @@ public static class TopHoldings
 
     private static TopHolding ToDto(string symbol, List<FundHoldingRecord> lines, decimal percent, Price? price)
     {
-        FundHoldingRecord largest = lines.MaxBy(h => h.Percent)!;
+        FundHoldingRecord largest = lines.OrderByDescending(h => h.Percent).First();
         return new TopHolding(symbol, largest.Name, largest.Sector, Math.Round(percent, 4), lines.Select(h => h.SchemeCode).Distinct().Count(), price?.Ltp, price?.DayChange is { } c ? Math.Round(c, 4) : null);
     }
 }

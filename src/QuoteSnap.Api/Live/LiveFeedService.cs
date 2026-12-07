@@ -142,9 +142,10 @@ public sealed class LiveFeedService(LiveQuoteStore store, LiveFeedSignal signal,
         Feed feed = new(store, signal, logger, lease.Version);
         try
         {
-            feed.Connection = connections.Create(lease.AppId, lease.Token, feed);
+            ILiveFeedConnection connection = connections.Create(lease.AppId, lease.Token, feed);
+            feed.Connection = connection;
             // The SDK connects synchronously.
-            await Task.Run(feed.Connection.Connect, cancellationToken);
+            await Task.Run(connection.Connect, cancellationToken);
             await feed.Opened.Task.WaitAsync(OpenTimeout, time, cancellationToken);
             logger.LogInformation("Live feed connected");
             return feed;
@@ -169,9 +170,10 @@ public sealed class LiveFeedService(LiveQuoteStore store, LiveFeedSignal signal,
         if (remove.Count == 0 && add.Count == 0)
             return;
 
+        ILiveFeedConnection connection = feed.Connection ?? throw new InvalidOperationException("The live feed has no connection.");
         if (remove.Count > 0)
         {
-            feed.Connection.Unsubscribe(remove);
+            connection.Unsubscribe(remove);
             feed.Subscribed.ExceptWith(remove);
             if (add.Count > 0)
                 await Task.Delay(SwapDelay, time, cancellationToken);
@@ -179,7 +181,7 @@ public sealed class LiveFeedService(LiveQuoteStore store, LiveFeedSignal signal,
 
         if (add.Count > 0)
         {
-            feed.Connection.Subscribe(add);
+            connection.Subscribe(add);
             feed.Subscribed.UnionWith(add);
         }
 
@@ -207,7 +209,7 @@ public sealed class LiveFeedService(LiveQuoteStore store, LiveFeedSignal signal,
         private volatile string? _failed;
         private volatile string? _lastError;
 
-        public ILiveFeedConnection Connection { get; set; } = null!;
+        public ILiveFeedConnection? Connection { get; set; }
 
         public int TokenVersion { get; } = tokenVersion;
 

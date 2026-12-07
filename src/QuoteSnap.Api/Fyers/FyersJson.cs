@@ -21,9 +21,8 @@ internal static class FyersJson
 
         JsonElement? root = document?.RootElement;
         string? status = root is { } r ? GetString(r, "s") : null;
-        bool ok = response.IsSuccessStatusCode && document is not null && (status is null || status == "ok");
-        if (ok)
-            return document!;
+        if (response.IsSuccessStatusCode && document is not null && (status is null || status == "ok"))
+            return document;
 
         int? code = root is { } e ? GetInt(e, "code") : null;
         string? message = root is { } m ? GetString(m, "message") : null;

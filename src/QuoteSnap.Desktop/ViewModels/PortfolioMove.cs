@@ -11,26 +11,37 @@ namespace QuoteSnap.Desktop.ViewModels;
 /// </summary>
 /// <param name="Value">With units: the value of the estimated funds at their latest NAV, in rupees.</param>
 /// <param name="Gain">With units: today's estimated gain or loss on <paramref name="Value"/>, in rupees.</param>
-public sealed record PortfolioMove(decimal ChangePercent, int EstimatedFunds, int TotalFunds, DateTimeOffset? PricesAt, NavEstimate Best, NavEstimate Worst, decimal? Value = null, decimal? Gain = null)
+public sealed record PortfolioMove(decimal ChangePercent, int EstimatedFunds, int TotalFunds, DateTimeOffset? PricesAt, NavEstimate Best, decimal BestChange, NavEstimate Worst, decimal WorstChange, decimal? Value = null, decimal? Gain = null)
 {
     /// <summary>Null when no fund has an estimate yet.</summary>
     public static PortfolioMove? From(NavEstimateList list)
     {
-        List<NavEstimate> estimated = [.. list.Funds.Where(f => f.ChangePercent is not null)];
+        List<(NavEstimate Fund, decimal Change)> estimated = [];
+        List<(decimal Value, decimal Change)> valued = [];
+        foreach (NavEstimate fund in list.Funds)
+        {
+            if (fund.ChangePercent is not decimal change)
+                continue;
+
+            estimated.Add((fund, change));
+            if (fund.Units is decimal units && fund.Nav is decimal nav)
+                valued.Add((units * nav, change));
+        }
+
         if (estimated.Count == 0)
             return null;
 
-        NavEstimate best = estimated.MaxBy(f => f.ChangePercent)!;
-        NavEstimate worst = estimated.MinBy(f => f.ChangePercent)!;
-        decimal value = estimated.Sum(f => f.Units * f.Nav ?? 0);
-        if (list.Funds.All(f => f.Units > 0) && estimated.All(f => f.Nav is not null) && value > 0)
+        (NavEstimate best, decimal bestChange) = estimated.MaxBy(e => e.Change);
+        (NavEstimate worst, decimal worstChange) = estimated.MinBy(e => e.Change);
+        decimal value = valued.Sum(v => v.Value);
+        if (list.Funds.All(f => f.Units > 0) && valued.Count == estimated.Count && value > 0)
         {
-            decimal gain = estimated.Sum(f => f.Units!.Value * f.Nav!.Value * f.ChangePercent!.Value / 100);
-            return new PortfolioMove(Math.Round(gain / value * 100, 2), estimated.Count, list.Funds.Count, list.PricesAt, best, worst, Math.Round(value, 2), Math.Round(gain, 2));
+            decimal gain = valued.Sum(v => v.Value * v.Change / 100);
+            return new PortfolioMove(Math.Round(gain / value * 100, 2), estimated.Count, list.Funds.Count, list.PricesAt, best, bestChange, worst, worstChange, Math.Round(value, 2), Math.Round(gain, 2));
         }
 
-        decimal average = Math.Round(estimated.Average(f => f.ChangePercent!.Value), 2);
-        return new PortfolioMove(average, estimated.Count, list.Funds.Count, list.PricesAt, best, worst);
+        decimal average = Math.Round(estimated.Average(e => e.Change), 2);
+        return new PortfolioMove(average, estimated.Count, list.Funds.Count, list.PricesAt, best, bestChange, worst, worstChange);
     }
 
     /// <summary>Whether the move is weighted by value, with <see cref="Gain"/> known.</summary>
@@ -49,13 +60,9 @@ public sealed record PortfolioMove(decimal ChangePercent, int EstimatedFunds, in
     /// <summary>"▲ ₹1,240 on ₹3,10,000"; empty without units.</summary>
     public string AmountText => Gain is { } gain && Value is { } value ? $"{Arrow(gain)}₹{Math.Abs(gain).ToString("N0", CultureInfo.CurrentCulture)} on ₹{value.ToString("N0", CultureInfo.CurrentCulture)}" : "";
 
-    public string BestText => Arrowed(Best.ChangePercent!.Value);
+    public string BestText => Arrowed(BestChange);
 
-    public string WorstText => Arrowed(Worst.ChangePercent!.Value);
-
-    public decimal BestChange => Best.ChangePercent!.Value;
-
-    public decimal WorstChange => Worst.ChangePercent!.Value;
+    public string WorstText => Arrowed(WorstChange);
 
     /// <summary>"₹1,099.24" or "—".</summary>
     public string BestNavText => Rupees(Best.EstimatedNav);

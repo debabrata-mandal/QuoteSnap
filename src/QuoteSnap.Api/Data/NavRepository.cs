@@ -40,6 +40,6 @@ public sealed class NavRepository(QuoteSnapDbContext db)
     public Task<List<MutualFundNav>> FindByIsinsAsync(IReadOnlyCollection<string> isins, CancellationToken cancellationToken) =>
         db.MutualFundNavs
             .AsNoTracking()
-            .Where(n => isins.Contains(n.Isin!) || isins.Contains(n.IsinReinvestment!))
+            .Where(n => (n.Isin != null && isins.Contains(n.Isin)) || (n.IsinReinvestment != null && isins.Contains(n.IsinReinvestment)))
             .ToListAsync(cancellationToken);
 }

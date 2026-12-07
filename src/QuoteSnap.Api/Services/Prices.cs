@@ -44,8 +44,17 @@ public static class Prices
     }
 
     /// <summary>Each symbol's day change in percent, leaving out prices without one.</summary>
-    public static Dictionary<string, decimal> DayChanges(IReadOnlyDictionary<string, Price> prices) =>
-        prices.Where(p => p.Value.DayChange is not null).ToDictionary(p => p.Key, p => p.Value.DayChange!.Value, StringComparer.OrdinalIgnoreCase);
+    public static Dictionary<string, decimal> DayChanges(IReadOnlyDictionary<string, Price> prices)
+    {
+        Dictionary<string, decimal> changes = new(StringComparer.OrdinalIgnoreCase);
+        foreach ((string symbol, Price price) in prices)
+        {
+            if (price.DayChange is decimal change)
+                changes.Add(symbol, change);
+        }
+
+        return changes;
+    }
 
     /// <summary>When the newest of the prices arrived: the request's completion or the latest live tick used.</summary>
     public static DateTimeOffset? LatestAt(QuoteRequest? request, IReadOnlyDictionary<string, Price> prices)

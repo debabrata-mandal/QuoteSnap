@@ -50,10 +50,10 @@ public sealed class AutoPriceFetcher
             _running = new CancellationTokenSource();
             _ = RunAsync(_running.Token);
         }
-        else
+        else if (_running is { } running)
         {
-            _running!.Cancel();
-            _running.Dispose();
+            running.Cancel();
+            running.Dispose();
             _running = null;
         }
     }

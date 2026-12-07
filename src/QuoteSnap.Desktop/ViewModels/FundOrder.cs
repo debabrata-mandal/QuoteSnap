@@ -16,8 +16,8 @@ public sealed class FundEstimateComparer(IList<FundRow> original, bool highestFi
 {
     public int Compare(object? x, object? y)
     {
-        FundRow a = (FundRow)x!;
-        FundRow b = (FundRow)y!;
+        FundRow a = x as FundRow ?? throw new ArgumentException("Expected a fund row.", nameof(x));
+        FundRow b = y as FundRow ?? throw new ArgumentException("Expected a fund row.", nameof(y));
         int byEstimate = (a.EstimateChangePercent, b.EstimateChangePercent) switch
         {
             (null, null) => 0,

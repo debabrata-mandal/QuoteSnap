@@ -42,10 +42,10 @@ public sealed class SlackClient(HttpClient http, IOptions<SlackOptions> options)
     public async Task<Uri> OpenSocketAsync(CancellationToken cancellationToken)
     {
         SlackOptions slack = options.Value;
-        if (!slack.CommandsConfigured)
+        if (!slack.CommandsConfigured || slack.AppToken is not { } appToken)
             throw new InvalidOperationException("Slack:AppToken isn't set.");
 
-        JsonElement result = await SendAsync(new Uri(slack.ApiBaseUrl, "apps.connections.open"), slack.AppToken!, new JsonObject(), cancellationToken);
+        JsonElement result = await SendAsync(new Uri(slack.ApiBaseUrl, "apps.connections.open"), appToken, new JsonObject(), cancellationToken);
         return new Uri(result.GetProperty("url").GetString() ?? throw new SlackException("no_url"));
     }
 
@@ -59,9 +59,9 @@ public sealed class SlackClient(HttpClient http, IOptions<SlackOptions> options)
     private Task<JsonElement> CallAsync(string method, JsonObject payload, CancellationToken cancellationToken)
     {
         SlackOptions slack = options.Value;
-        if (!slack.IsConfigured)
+        if (!slack.IsConfigured || slack.BotToken is not { } botToken)
             throw new InvalidOperationException("Slack:BotToken and Slack:ChannelId aren't set.");
-        return SendAsync(new Uri(slack.ApiBaseUrl, method), slack.BotToken!, payload, cancellationToken);
+        return SendAsync(new Uri(slack.ApiBaseUrl, method), botToken, payload, cancellationToken);
     }
 
     private async Task<JsonElement> SendAsync(Uri url, string token, JsonObject payload, CancellationToken cancellationToken)
@@ -90,6 +90,8 @@ public sealed class SlackPoster(SlackClient slack, SlackSettingsRepository setti
 {
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
+    private string ChannelId => options.Value.ChannelId ?? throw new InvalidOperationException("Slack:ChannelId isn't set.");
+
     public async Task PostAsync(SlackMessage message, CancellationToken cancellationToken)
     {
         await Gate.WaitAsync(cancellationToken);
@@ -97,7 +99,7 @@ public sealed class SlackPoster(SlackClient slack, SlackSettingsRepository setti
         {
             (string Channel, string Ts)? previous = await settings.GetLastMessageAsync(cancellationToken);
             string ts = await slack.PostAsync(message, cancellationToken);
-            await settings.SetLastMessageAsync(options.Value.ChannelId!, ts, cancellationToken);
+            await settings.SetLastMessageAsync(ChannelId, ts, cancellationToken);
             if (previous is { } p)
                 await DeleteAsync(p.Channel, p.Ts, cancellationToken);
 
@@ -124,7 +126,7 @@ public sealed class SlackPoster(SlackClient slack, SlackSettingsRepository setti
                 return false;
 
             string ts = await slack.PostAsync(new SlackMessage($"*QuoteSnap couldn't post the NAV estimates*\n{problem.ToSlack()}"), cancellationToken);
-            await settings.SetProblemAsync((options.Value.ChannelId!, ts, problem.Key), cancellationToken);
+            await settings.SetProblemAsync((ChannelId, ts, problem.Key), cancellationToken);
             if (previous is { } p)
                 await DeleteAsync(p.Channel, p.Ts, cancellationToken);
             return true;
