@@ -23,6 +23,9 @@
     </Style>
   </UserControl.Resources>
 
+  <Grid>
+  <!-- Behind the whole page: money raining on a green day, notes burning on a red one. -->
+  <ui:MoneyRain Change="{Binding Dashboard.Portfolio.ChangePercent}" />
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel x:Name="DashboardPanel" Margin="{StaticResource PageMargin}" DataContext="{Binding Dashboard}">
 
@@ -369,4 +372,5 @@
 
     </StackPanel>
   </ScrollViewer>
+  </Grid>
 </UserControl>
