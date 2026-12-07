@@ -39,7 +39,7 @@ public sealed class SettingsStore(string settingsPath, IReadOnlyList<string> env
     {
         try
         {
-            if (File.Exists(AppearancePath) && JsonSerializer.Deserialize<StoredAppearance>(File.ReadAllText(AppearancePath), Json) is { } stored && Enum.TryParse(stored.Theme, ignoreCase: true, out AppTheme theme) && Enum.IsDefined(theme))
+            if (File.Exists(AppearancePath) && JsonSerializer.Deserialize<StoredAppearance>(File.ReadAllText(AppearancePath), Json) is { } stored && Enum.GetNames<AppTheme>().Contains(stored.Theme, StringComparer.OrdinalIgnoreCase) && Enum.TryParse(stored.Theme, ignoreCase: true, out AppTheme theme))
                 return theme;
         }
         catch (Exception ex) when (ex is JsonException or IOException)

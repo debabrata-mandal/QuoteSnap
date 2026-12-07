@@ -168,6 +168,166 @@
                   </Grid>
                 </Border>
               </RadioButton>
+              <RadioButton Style="{StaticResource ThemeTile}" Tag="Midnight" AutomationProperties.Name="Midnight theme" GroupName="Theme"
+                           IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter=Midnight}">
+                <Border CornerRadius="7" ClipToBounds="True">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Color="#0B1A3A" Offset="0" />
+                      <GradientStop Color="#04070F" Offset="0.5" />
+                      <GradientStop Color="#0A2A3A" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="34" />
+                      <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="#9903050B" CornerRadius="7,0,0,7" />
+                    <StackPanel Grid.Column="1" Margin="10,10,10,0">
+                      <Border Height="6" Width="60" CornerRadius="3" Background="#EAF2FF" HorizontalAlignment="Left" />
+                      <Border Height="40" CornerRadius="5" Background="#C7152036" BorderBrush="#4793C5FD" BorderThickness="1" Margin="0,8,0,0" />
+                      <Border Height="8" Width="44" CornerRadius="4" HorizontalAlignment="Left" Margin="0,8,0,0">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#3B82F6" Offset="0" />
+                            <GradientStop Color="#60A5FA" Offset="0.5" />
+                            <GradientStop Color="#22D3EE" Offset="1" />
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ThemeTile}" Tag="Emerald" AutomationProperties.Name="Emerald theme" GroupName="Theme"
+                           IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter=Emerald}">
+                <Border CornerRadius="7" ClipToBounds="True">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Color="#0A3526" Offset="0" />
+                      <GradientStop Color="#060B09" Offset="0.5" />
+                      <GradientStop Color="#0B1F1C" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="34" />
+                      <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="#99060708" CornerRadius="7,0,0,7" />
+                    <StackPanel Grid.Column="1" Margin="10,10,10,0">
+                      <Border Height="6" Width="60" CornerRadius="3" Background="#F2F4F3" HorizontalAlignment="Left" />
+                      <Border Height="40" CornerRadius="5" Background="#CC16221D" BorderBrush="#47A7F3D0" BorderThickness="1" Margin="0,8,0,0" />
+                      <Border Height="8" Width="44" CornerRadius="4" HorizontalAlignment="Left" Margin="0,8,0,0">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#10B981" Offset="0" />
+                            <GradientStop Color="#34D399" Offset="0.5" />
+                            <GradientStop Color="#5EEAD4" Offset="1" />
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ThemeTile}" Tag="Gold" AutomationProperties.Name="Gold theme" GroupName="Theme"
+                           IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter=Gold}">
+                <Border CornerRadius="7" ClipToBounds="True">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Color="#3A2A0C" Offset="0" />
+                      <GradientStop Color="#080604" Offset="0.5" />
+                      <GradientStop Color="#2E1A08" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="34" />
+                      <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="#99050403" CornerRadius="7,0,0,7" />
+                    <StackPanel Grid.Column="1" Margin="10,10,10,0">
+                      <Border Height="6" Width="60" CornerRadius="3" Background="#FBF6EC" HorizontalAlignment="Left" />
+                      <Border Height="40" CornerRadius="5" Background="#C7241D13" BorderBrush="#47F5D58A" BorderThickness="1" Margin="0,8,0,0" />
+                      <Border Height="8" Width="44" CornerRadius="4" HorizontalAlignment="Left" Margin="0,8,0,0">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#B8862F" Offset="0" />
+                            <GradientStop Color="#E8C170" Offset="0.5" />
+                            <GradientStop Color="#F8E3A6" Offset="1" />
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ThemeTile}" Tag="Pearl" AutomationProperties.Name="Pearl theme" GroupName="Theme"
+                           IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter=Pearl}">
+                <Border CornerRadius="7" ClipToBounds="True">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Color="#D9CCFB" Offset="0" />
+                      <GradientStop Color="#F5E1F0" Offset="0.5" />
+                      <GradientStop Color="#C9E6FF" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="34" />
+                      <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="#B3E4DCF5" CornerRadius="7,0,0,7" />
+                    <StackPanel Grid.Column="1" Margin="10,10,10,0">
+                      <Border Height="6" Width="60" CornerRadius="3" Background="#221A38" HorizontalAlignment="Left" />
+                      <Border Height="40" CornerRadius="5" Background="#BFFFFFFF" BorderBrush="#FFFFFFFF" BorderThickness="1" Margin="0,8,0,0" />
+                      <Border Height="8" Width="44" CornerRadius="4" HorizontalAlignment="Left" Margin="0,8,0,0">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#7C3AED" Offset="0" />
+                            <GradientStop Color="#C026D3" Offset="0.5" />
+                            <GradientStop Color="#F472B6" Offset="1" />
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ThemeTile}" Tag="Crimson" AutomationProperties.Name="Crimson theme" GroupName="Theme"
+                           IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter=Crimson}">
+                <Border CornerRadius="7" ClipToBounds="True">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Color="#4A0F14" Offset="0" />
+                      <GradientStop Color="#0B0507" Offset="0.5" />
+                      <GradientStop Color="#3A0A1C" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="34" />
+                      <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="#99080305" CornerRadius="7,0,0,7" />
+                    <StackPanel Grid.Column="1" Margin="10,10,10,0">
+                      <Border Height="6" Width="60" CornerRadius="3" Background="#FBF1F2" HorizontalAlignment="Left" />
+                      <Border Height="40" CornerRadius="5" Background="#C7281419" BorderBrush="#47FDA4AF" BorderThickness="1" Margin="0,8,0,0" />
+                      <Border Height="8" Width="44" CornerRadius="4" HorizontalAlignment="Left" Margin="0,8,0,0">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#E11D48" Offset="0" />
+                            <GradientStop Color="#FB7185" Offset="0.5" />
+                            <GradientStop Color="#F472B6" Offset="1" />
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </RadioButton>
             </WrapPanel>
           </StackPanel>
         </Border>

@@ -20,6 +20,11 @@ public sealed class SettingsStoreTests : IDisposable
     [Theory]
     [InlineData(AppTheme.Light)]
     [InlineData(AppTheme.Purple)]
+    [InlineData(AppTheme.Midnight)]
+    [InlineData(AppTheme.Emerald)]
+    [InlineData(AppTheme.Gold)]
+    [InlineData(AppTheme.Pearl)]
+    [InlineData(AppTheme.Crimson)]
     [InlineData(AppTheme.Dark)]
     public void The_saved_theme_round_trips(AppTheme theme)
     {
@@ -34,6 +39,7 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("not json")]
     [InlineData("{\"Theme\":\"Neon\"}")]
     [InlineData("{\"Theme\":\"7\"}")]
+    [InlineData("{\"Theme\":\"1\"}")]
     public void An_unreadable_or_unknown_theme_falls_back_to_dark(string json)
     {
         SettingsStore store = new(Path.Combine(_root, "desktop-settings.json"), [_root]);

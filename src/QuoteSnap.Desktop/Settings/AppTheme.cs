@@ -6,4 +6,9 @@ public enum AppTheme
     Dark,
     Light,
     Purple,
+    Midnight,
+    Emerald,
+    Gold,
+    Pearl,
+    Crimson,
 }
